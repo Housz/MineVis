@@ -4,7 +4,7 @@ import { listBuiltInGraphs } from '../../src/core/graph/BuiltInGraphRegistry.js'
 const EXPECTED_PRESETS = [
   ['Emergency_Response.json', 9, 11, 'PersonnelEmergencyAnalysisOperator'],
   ['Environmental_Monitoring.json', 11, 12, 'RoadwayTemperatureAnalysisOperator'],
-  ['Geological Analysis.json', 12, 16, 'GeologicalModelOverviewOperator'],
+  ['Geological Analysis.json', 14, 27, 'GeologicalModelOverviewOperator'],
   ['Ventilation_Analysis.json', 8, 15, 'VentilationNetworkOverviewOperator']
 ];
 

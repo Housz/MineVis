@@ -7,8 +7,8 @@
       "kind": "operator",
       "label": "Geological Model Overview",
       "position": {
-        "x": 1610.0828262808227,
-        "y": 902.0908678967817
+        "x": 1537.684384828746,
+        "y": 825.5552992628553
       },
       "params": {
         "showGeologicalBody": true,
@@ -105,7 +105,7 @@
           },
           {
             "id": "function-2",
-            "label": "Geological Attribute Distribution Analysis",
+            "label": "Geological Attribute Distribution Analysis (Mesh)",
             "operatorNodeId": "31422a0b-1084-4a24-ad9f-e604d2420911",
             "customLabel": false,
             "placeholder": false
@@ -126,6 +126,20 @@
           },
           {
             "id": "function-5",
+            "label": "Borehole & Stratigraphy Correlation",
+            "operatorNodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+            "customLabel": false,
+            "placeholder": false
+          },
+          {
+            "id": "function-6",
+            "label": "Geological Attribute Distribution Analysis (Volume)",
+            "operatorNodeId": "5903f285-d3ff-48aa-b684-932e87439967",
+            "customLabel": false,
+            "placeholder": false
+          },
+          {
+            "id": "function-7",
             "label": "(Add Function)",
             "placeholder": true
           }
@@ -145,7 +159,7 @@
         },
         {
           "id": "function-2",
-          "name": "Geological Attribute Distribution Analysis",
+          "name": "Geological Attribute Distribution Analysis (Mesh)",
           "direction": "in",
           "type": "OperatorRef"
         },
@@ -163,6 +177,18 @@
         },
         {
           "id": "function-5",
+          "name": "Borehole & Stratigraphy Correlation",
+          "direction": "in",
+          "type": "OperatorRef"
+        },
+        {
+          "id": "function-6",
+          "name": "Geological Attribute Distribution Analysis (Volume)",
+          "direction": "in",
+          "type": "OperatorRef"
+        },
+        {
+          "id": "function-7",
           "name": "(Add Function)",
           "direction": "in",
           "type": "OperatorRef"
@@ -311,7 +337,7 @@
             "unitCount": 4,
             "bodyCount": 4,
             "surfaceCount": 8,
-            "blockCount": 0,
+            "blockCount": 4,
             "attributeCount": 0,
             "templates": [
               {
@@ -332,7 +358,7 @@
                 "role": "geologicalSpatialSupport",
                 "form": "BlockModel",
                 "schemaVersion": 1,
-                "meshPartCount": 8,
+                "meshPartCount": 4,
                 "modelPath": "/data/geological/geovolume_geological_bodies.obj"
               },
               {
@@ -632,8 +658,8 @@
       "kind": "data",
       "label": "Borehole",
       "position": {
-        "x": 1214.054578163214,
-        "y": 975.4702859824531
+        "x": 1004.098722349353,
+        "y": 876.1809183072622
       },
       "params": {
         "datasetType": "Borehole",
@@ -813,8 +839,8 @@
       "kind": "data",
       "label": "Layered Geological Body",
       "position": {
-        "x": 542.7300522412946,
-        "y": 1074.958099223718
+        "x": 554.1070622333501,
+        "y": 1122.5342747061002
       },
       "params": {
         "datasetType": "GeologicalBody",
@@ -949,7 +975,7 @@
             "unitCount": 25,
             "bodyCount": 25,
             "surfaceCount": 100,
-            "blockCount": 0,
+            "blockCount": 25,
             "attributeCount": 0,
             "templates": [
               {
@@ -970,7 +996,7 @@
                 "role": "geologicalSpatialSupport",
                 "form": "SurfaceMesh / LayerInterface",
                 "schemaVersion": 1,
-                "meshPartCount": 200,
+                "meshPartCount": 100,
                 "modelPath": "/data/geological/layered_geological_surfaces.obj"
               },
               {
@@ -1262,10 +1288,10 @@
       "id": "31422a0b-1084-4a24-ad9f-e604d2420911",
       "typeId": "GeologicalAttributeDistributionAnalysisOperator",
       "kind": "operator",
-      "label": "Geological Attribute Distribution Analysis",
+      "label": "Geological Attribute Distribution Analysis (Mesh)",
       "position": {
-        "x": 1236.7062075738313,
-        "y": 1068.4621850320775
+        "x": 1208.7809650329345,
+        "y": 1055.0168185830157
       },
       "params": {
         "activeAttribute": null,
@@ -1338,7 +1364,7 @@
       "label": "Roadway-Geology Relationship Analysis",
       "position": {
         "x": 968.8542692649035,
-        "y": 1346.292567767606
+        "y": 1330.7785686829795
       },
       "params": {
         "analysisMode": "risk-level",
@@ -1411,8 +1437,8 @@
       "kind": "operator",
       "label": "Geological Section Analysis",
       "position": {
-        "x": 1662.183715217822,
-        "y": 1316.4165531493825
+        "x": 1711.8281366857875,
+        "y": 1328.827796605653
       },
       "params": {
         "sectionMode": "axis-aligned",
@@ -1540,7 +1566,7 @@
                 "form": "MeshSurface",
                 "schemaVersion": 1,
                 "meshPartCount": 88,
-                "modelPath": "roadway_model.obj"
+                "modelPath": "/data/geological/roadway_model.obj"
               },
               {
                 "id": "geometryToGraph",
@@ -1730,15 +1756,6 @@
                 "relationCount": 25
               }
             ]
-          },
-          "stages": {
-            "descriptor": "skipped",
-            "sources": "warning",
-            "fieldCatalog": "ready",
-            "roleResolution": "ready",
-            "materialization": "warning",
-            "templates": "warning",
-            "contract": "ready"
           }
         },
         "uiCollapsed": true
@@ -1749,6 +1766,151 @@
           "name": "Geological Structure",
           "direction": "out",
           "type": "GeologicalStructureDataset"
+        }
+      ]
+    },
+    {
+      "id": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+      "typeId": "BoreholeStratigraphyCorrelationOperator",
+      "kind": "operator",
+      "label": "Borehole & Stratigraphy Correlation",
+      "position": {
+        "x": 1618.640415195354,
+        "y": 1082.2230563951925
+      },
+      "params": {
+        "selectedBoreholeIds": [],
+        "displayMode": "correlation-canvas",
+        "depthReference": "depth",
+        "alignmentMode": "depth",
+        "boreholeOrder": "section-distance",
+        "show3DLayer": true,
+        "showLogPanel": true,
+        "showCorrelationCanvas": true,
+        "showCorrelationLines": true,
+        "showLithology": true,
+        "showAssays": true,
+        "showModelIntersections": true,
+        "activeAttribute": null,
+        "maxBoreholesInCanvas": 12,
+        "autoSelectBoreholesNearSection": true,
+        "sectionDistanceTolerance": 20,
+        "boreholeOpacity": 1,
+        "logPanelWidth": 160
+      },
+      "ports": [
+        {
+          "id": "borehole",
+          "name": "Borehole",
+          "direction": "in",
+          "type": "BoreholeDataset"
+        },
+        {
+          "id": "geologicalBody",
+          "name": "Geological Body",
+          "direction": "in",
+          "type": "GeologicalBodyDataset",
+          "optional": true
+        },
+        {
+          "id": "geologicalStructure",
+          "name": "Geological Structure",
+          "direction": "in",
+          "type": "GeologicalStructureDataset",
+          "optional": true
+        },
+        {
+          "id": "attributeModel",
+          "name": "Geological Attribute Model",
+          "direction": "in",
+          "type": "GeologicalAttributeModelDataset",
+          "optional": true
+        },
+        {
+          "id": "roadway",
+          "name": "Roadway",
+          "direction": "in",
+          "type": "RoadwayDataset",
+          "optional": true
+        },
+        {
+          "id": "operator",
+          "name": "Function",
+          "direction": "out",
+          "type": "OperatorRef"
+        }
+      ]
+    },
+    {
+      "id": "5903f285-d3ff-48aa-b684-932e87439967",
+      "typeId": "GeologicalAttributeDistributionAnalysisOperator",
+      "kind": "operator",
+      "label": "Geological Attribute Distribution Analysis (Volume)",
+      "position": {
+        "x": 1680.258951202818,
+        "y": 1605.962124146837
+      },
+      "params": {
+        "activeAttribute": null,
+        "colorMode": "continuous",
+        "colormap": "viridis",
+        "valueRangeMode": "auto",
+        "minValue": null,
+        "maxValue": null,
+        "filterMode": "highlight",
+        "renderMode": "volume",
+        "blockRenderMode": "volume",
+        "maxRenderedElements": 8000,
+        "showHistogram": true,
+        "showTargetZone": true,
+        "showContextElements": true,
+        "selectedOpacity": 0.95,
+        "contextOpacity": 0.12,
+        "attributeLayerOpacity": 0.75,
+        "showRoadwayContext": true,
+        "showGeologicalBodyContext": true,
+        "showStructureContext": true
+      },
+      "ports": [
+        {
+          "id": "attributeModel",
+          "name": "Geological Attribute Model",
+          "direction": "in",
+          "type": "GeologicalAttributeModelDataset"
+        },
+        {
+          "id": "geologicalBody",
+          "name": "Geological Body",
+          "direction": "in",
+          "type": "GeologicalBodyDataset",
+          "optional": true
+        },
+        {
+          "id": "roadway",
+          "name": "Roadway",
+          "direction": "in",
+          "type": "RoadwayDataset",
+          "optional": true
+        },
+        {
+          "id": "borehole",
+          "name": "Borehole",
+          "direction": "in",
+          "type": "BoreholeDataset",
+          "optional": true
+        },
+        {
+          "id": "geologicalStructure",
+          "name": "Geological Structure",
+          "direction": "in",
+          "type": "GeologicalStructureDataset",
+          "optional": true
+        },
+        {
+          "id": "operator",
+          "name": "Function",
+          "direction": "out",
+          "type": "OperatorRef"
         }
       ]
     }
@@ -1929,11 +2091,132 @@
         "nodeId": "64cee79d-cc8a-409c-a421-407d1dc91aa9",
         "portId": "function-4"
       }
+    },
+    {
+      "id": "077fe404-6dc6-4600-8935-504f7fbe8cff",
+      "from": {
+        "nodeId": "71b6653b-475c-4c46-91e1-3e1c0048a741",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "borehole"
+      }
+    },
+    {
+      "id": "db11a49a-73af-4c85-9494-3b2bdaeae1fe",
+      "from": {
+        "nodeId": "21797a73-4e44-424c-8e56-381c1e88236d",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "geologicalBody"
+      }
+    },
+    {
+      "id": "b698c89d-ad29-417b-8b91-82a1de70d0e5",
+      "from": {
+        "nodeId": "5cdac483-93db-4697-bcd1-42c4097bb518",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "15da533b-1f5c-4aca-90db-a4c3add03873",
+        "portId": "geologicalStructure"
+      }
+    },
+    {
+      "id": "1ed431fd-c7d4-44fc-8819-800e8a4fb905",
+      "from": {
+        "nodeId": "5cdac483-93db-4697-bcd1-42c4097bb518",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "geologicalStructure"
+      }
+    },
+    {
+      "id": "6d98a052-62e5-4af0-a4e3-3dcc7806d6fd",
+      "from": {
+        "nodeId": "6c62e708-34a0-4c28-a4bb-922286c37ed6",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "attributeModel"
+      }
+    },
+    {
+      "id": "94b0243e-e08c-4d64-b97c-024da1177d9f",
+      "from": {
+        "nodeId": "f5f67895-ccf1-4313-bc84-462bdfc65fd9",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "roadway"
+      }
+    },
+    {
+      "id": "f3198bb1-1f10-418d-ad85-01cba914e1fa",
+      "from": {
+        "nodeId": "7a49cff4-5d5a-409d-a195-ed8964eae7c7",
+        "portId": "operator"
+      },
+      "to": {
+        "nodeId": "64cee79d-cc8a-409c-a421-407d1dc91aa9",
+        "portId": "function-5"
+      }
+    },
+    {
+      "id": "4777c77f-2366-445a-91da-49b540159153",
+      "from": {
+        "nodeId": "f5f67895-ccf1-4313-bc84-462bdfc65fd9",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "15da533b-1f5c-4aca-90db-a4c3add03873",
+        "portId": "roadway"
+      }
+    },
+    {
+      "id": "0da62293-d1ca-4a3b-87a1-b3b7144a3740",
+      "from": {
+        "nodeId": "9612a90c-b4f5-429b-9e60-31b0e12fd8b2",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "5903f285-d3ff-48aa-b684-932e87439967",
+        "portId": "geologicalBody"
+      }
+    },
+    {
+      "id": "9f8d4001-9170-4954-bbb8-54d2d611fdfa",
+      "from": {
+        "nodeId": "1c1bd44e-85a7-4ea0-b207-04722065201d",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "5903f285-d3ff-48aa-b684-932e87439967",
+        "portId": "attributeModel"
+      }
+    },
+    {
+      "id": "4319b962-2dc3-4af9-8e48-6e143c7f96d6",
+      "from": {
+        "nodeId": "5903f285-d3ff-48aa-b684-932e87439967",
+        "portId": "operator"
+      },
+      "to": {
+        "nodeId": "64cee79d-cc8a-409c-a421-407d1dc91aa9",
+        "portId": "function-6"
+      }
     }
   ],
   "view": {
-    "panX": -255.2944203509054,
-    "panY": -313.210944085175,
-    "zoom": 0.5524972383738587
+    "panX": -183.0840666801489,
+    "panY": -428.71927977669554,
+    "zoom": 0.5890837363303217
   }
 }

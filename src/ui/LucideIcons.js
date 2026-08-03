@@ -19,6 +19,7 @@ import PanelTop from 'lucide/dist/esm/icons/panel-top.mjs';
 import Pin from 'lucide/dist/esm/icons/pin.mjs';
 import RotateCcw from 'lucide/dist/esm/icons/rotate-ccw.mjs';
 import Save from 'lucide/dist/esm/icons/save.mjs';
+import SlidersHorizontal from 'lucide/dist/esm/icons/sliders-horizontal.mjs';
 import X from 'lucide/dist/esm/icons/x.mjs';
 
 const ICONS = Object.freeze({
@@ -42,6 +43,7 @@ const ICONS = Object.freeze({
   pin: Pin,
   'rotate-ccw': RotateCcw,
   save: Save,
+  'sliders-horizontal': SlidersHorizontal,
   x: X
 });
 

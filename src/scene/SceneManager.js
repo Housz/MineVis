@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fetchText } from '../core/adaptors/adaptorUtils.js';
 import { parseObjAsync } from './AsyncObjParser.js';
 import { SceneInteractionRouter } from './SceneInteractionRouter.js';
+import { SceneAppearanceController } from './SceneAppearanceController.js';
 import {
   createRoadwayFieldLayer,
   createRoadwaySelectionOverlay,
@@ -17,6 +19,9 @@ const SENSOR_MARKER_LIFT = 2.2;
 const SENSOR_FOCUS_DISTANCE = 24;
 const MAX_SCENE_PIXEL_RATIO = 1.5;
 const IDLE_RENDER_INTERVAL_MS = 500;
+const VIEW_HELPER_SIZE = 128;
+const VIEW_HELPER_MIN_WIDTH = 260;
+const VIEW_HELPER_MIN_HEIGHT = 220;
 
 export class SceneManager {
   constructor(container) {
@@ -37,6 +42,16 @@ export class SceneManager {
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.target.set(0, 0, 0);
+    this.appearanceController = new SceneAppearanceController({
+      scene: this.scene,
+      camera: this.camera,
+      controls: this.controls,
+      requestRender: (durationMs) => this.requestRenderBurst(durationMs)
+    });
+    this.viewHelper = new ViewHelper(this.camera, this.renderer.domElement);
+    this.viewHelper.center.copy(this.controls.target);
+    this.viewHelperControlsSuspended = false;
+    this.lastAnimationTimestamp = performance.now();
     this.controlsInteracting = false;
     this.interactiveRenderUntil = 0;
     this.lastRenderAt = 0;
@@ -160,6 +175,18 @@ export class SceneManager {
     this.handlePickPointerCancel = () => {
       this.pickPointerStart = null;
     };
+    this.handleViewHelperPointerDown = (event) => {
+      if (event.button !== 0 || !this.isViewHelperVisible() || !this.isPointerInViewHelper(event)) return;
+      this.viewHelper.center.copy(this.controls.target);
+      if (!this.viewHelper.handleClick(event)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      this.pickPointerStart = null;
+      this.viewHelperControlsSuspended = true;
+      this.controls.enabled = false;
+      this.requestRenderBurst(1200);
+    };
+    this.renderer.domElement.addEventListener('pointerdown', this.handleViewHelperPointerDown, true);
     this.renderer.domElement.addEventListener('pointerdown', this.handlePickPointerDown, true);
     window.addEventListener('pointermove', this.handlePickPointerMove, true);
     window.addEventListener('pointerup', this.handlePickPointerUp, true);
@@ -179,6 +206,7 @@ export class SceneManager {
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_SCENE_PIXEL_RATIO));
     this.renderer.setSize(w, h, false);
+    this.requestRenderBurst(180);
   }
 
   setViewportInsets(insets = {}) {
@@ -200,14 +228,37 @@ export class SceneManager {
   }
 
   addLights() {
-    const ambient = new THREE.AmbientLight(0xffffff, 3);
-    this.scene.add(ambient);
-    const dir1 = new THREE.DirectionalLight(0xffffff, 10);
-    dir1.position.set(1000, 1000, 1000);
-    this.scene.add(dir1);
-    const dir2 = new THREE.DirectionalLight(0xffffff, 10);
-    dir2.position.set(-600, -600, -600);
-    this.scene.add(dir2);
+    return this.appearanceController.initializeLights();
+  }
+
+  isViewHelperVisible() {
+    const state = this.appearanceController.getState();
+    return state.viewHelperVisible &&
+      this.container.clientWidth >= VIEW_HELPER_MIN_WIDTH &&
+      this.container.clientHeight >= VIEW_HELPER_MIN_HEIGHT;
+  }
+
+  isPointerInViewHelper(event) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    return event.clientX >= rect.right - VIEW_HELPER_SIZE &&
+      event.clientX <= rect.right &&
+      event.clientY >= rect.bottom - VIEW_HELPER_SIZE &&
+      event.clientY <= rect.bottom;
+  }
+
+  renderViewHelper() {
+    if (!this.isViewHelperVisible()) return false;
+    this.viewHelper.center.copy(this.controls.target);
+    const previousAutoClear = this.renderer.autoClear;
+    try {
+      // ViewHelper is an overlay pass. WebGL clears are not constrained by
+      // the viewport, so leaving autoClear enabled erases the main scene.
+      this.renderer.autoClear = false;
+      this.viewHelper.render(this.renderer);
+      return true;
+    } finally {
+      this.renderer.autoClear = previousAutoClear;
+    }
   }
 
   normalizeMeshMappingTarget(target) {
@@ -2735,14 +2786,31 @@ export class SceneManager {
 
   animate(timestamp = performance.now()) {
     this.animationFrame = requestAnimationFrame((nextTimestamp) => this.animate(nextTimestamp));
-    if (document.hidden) return;
+    if (document.hidden) {
+      this.lastAnimationTimestamp = timestamp;
+      return;
+    }
+    const deltaSeconds = Math.min(0.05, Math.max(0, (timestamp - this.lastAnimationTimestamp) / 1000));
+    this.lastAnimationTimestamp = timestamp;
+    const viewHelperAnimating = Boolean(this.viewHelper?.animating);
     const active = this.controlsInteracting ||
       Boolean(this.focusAnimationFrame) ||
+      viewHelperAnimating ||
       timestamp < this.interactiveRenderUntil;
     if (!active && timestamp - this.lastRenderAt < IDLE_RENDER_INTERVAL_MS) return;
+    if (viewHelperAnimating) {
+      this.viewHelper.center.copy(this.controls.target);
+      this.viewHelper.update(deltaSeconds);
+      if (!this.viewHelper.animating && this.viewHelperControlsSuspended) {
+        this.viewHelperControlsSuspended = false;
+        this.controls.enabled = true;
+      }
+    }
     this.controls.update();
+    this.appearanceController.syncToView();
     const renderStartedAt = performance.now();
     this.renderer.render(this.scene, this.camera);
+    this.renderViewHelper();
     const renderDurationMs = performance.now() - renderStartedAt;
     this.performanceStats.totalFrames += 1;
     this.performanceStats.maxRenderMs = Math.max(this.performanceStats.maxRenderMs, renderDurationMs);
@@ -2753,11 +2821,11 @@ export class SceneManager {
         triangles: this.renderer.info.render.triangles,
         calls: this.renderer.info.render.calls
       });
+
       if (this.performanceStats.renderSamples.length > 60) this.performanceStats.renderSamples.shift();
     }
     this.lastRenderAt = performance.now();
   }
-
   dispose() {
     if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
     this.clearComparisonSprites(this.sensorSelectionSprites);
@@ -2768,6 +2836,7 @@ export class SceneManager {
     this.interactionRouter.clear();
     this.resizeObserver?.disconnect();
     window.removeEventListener('resize', this.handleWindowResize);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handleViewHelperPointerDown, true);
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePickPointerDown, true);
     window.removeEventListener('pointermove', this.handlePickPointerMove, true);
     window.removeEventListener('pointerup', this.handlePickPointerUp, true);
@@ -2777,6 +2846,8 @@ export class SceneManager {
     this.controls.removeEventListener('end', this.handleControlsEnd);
     window.removeEventListener('input', this.handleVisualInput, true);
     window.removeEventListener('change', this.handleVisualInput, true);
+    this.viewHelper?.dispose?.();
+    this.appearanceController?.dispose?.();
     this.controls.dispose();
     this.renderer.dispose();
   }

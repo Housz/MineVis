@@ -5,6 +5,7 @@ import { DataNodeDefinitions } from './core/nodes/DataNodes.js';
 import { OperatorNodeDefinitions } from './core/operators/OperatorNodes.js';
 import { ModuleNodeDefinitions } from './core/modules/ModuleNodes.js';
 import { SceneManager } from './scene/SceneManager.js';
+import { SceneViewportToolbar } from './ui/scene/SceneViewportToolbar.js';
 import { WorkspaceCompiler } from './core/modules/WorkspaceCompiler.js';
 import { WorkspaceRuntime } from './core/modules/WorkspaceRuntime.js';
 import { VisualContributionManager } from './core/modules/VisualContributionManager.js';
@@ -22,6 +23,7 @@ import './ui/preview-workspace.css';
 import './ui/preview-components.css';
 import './ui/preview-operators.css';
 import './ui/preview-chart-presentations.css';
+import './ui/preview-scene-appearance.css';
 
 function buildDefinitionRegistry() {
   const registry = new NodeDefinitionRegistry();
@@ -465,6 +467,15 @@ async function bootstrap() {
   loadingMetrics.servicesStartedAt = nowMs();
   const sceneManager = new SceneManager(sceneContainer);
   sceneManager.addLights();
+  const sceneAppearanceToolbar = new SceneViewportToolbar({
+    container: sceneContainer,
+    controller: sceneManager.appearanceController,
+    scope: {
+      graphId: graphLayoutIdentity(graph),
+      workspaceId: activeWorkspace?.id || 'workspace'
+    },
+    isViewHelperVisible: () => sceneManager.isViewHelperVisible()
+  });
   loadingMetrics.sceneManagerReadyAt = nowMs();
   const layoutService = new WorkspaceLayoutService({
     container: dockOverlay,
@@ -691,6 +702,10 @@ async function bootstrap() {
     } else {
       activeWorkspace = nextWorkspace;
     }
+    sceneAppearanceToolbar.setScope({
+      graphId: graphLayoutIdentity(graph),
+      workspaceId: activeWorkspace?.id || 'workspace'
+    });
     contributionRegistry.setFunctionLabels(activeWorkspace?.functions || []);
     contributionRegistry.setFocusedFunction(activeWorkspace?.focusedFunctionId || null);
     renderModuleBar(moduleButtons, workspaces, activeWorkspace, setActiveWorkspace);
@@ -754,6 +769,7 @@ async function bootstrap() {
       graph,
       dataOutputs: outputs,
       sceneManager,
+      sceneAppearanceToolbar,
       contributionRegistry,
       layoutService,
       systemChrome,
@@ -791,6 +807,7 @@ async function bootstrap() {
     sceneInsets.dispose();
     layoutUiDispose();
     systemChrome.dispose();
+    sceneAppearanceToolbar.dispose();
     sceneManager.dispose();
     layoutService.dispose();
     delete window.minevisPreviewDebug;
