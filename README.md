@@ -5,8 +5,8 @@
 <h1 align="center">MineVis: A Configurable Visual Analytics Framework for Underground Mining</h1>
 
 <p align="center">
-  <a href="https://housz.github.io/MineVis/">Live Demo</a> ·
-  <a href="docs/README.md">Developer Documentation</a>
+  <a href="https://housz.github.io/MineVis/">🌐Live Demo</a> ·
+  <a href="docs/README.md">🛠️Developer Documentation</a>
 </p>
 
 ## About MineVis
