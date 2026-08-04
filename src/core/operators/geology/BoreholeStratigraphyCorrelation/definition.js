@@ -12,7 +12,8 @@ export const BoreholeStratigraphyCorrelationDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Spatial',
-    auxiliaryTags: [
+    taskFamilies: ['GEO'],
+    keywords: [
       'geology',
       'borehole',
       'stratigraphy',

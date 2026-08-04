@@ -65,7 +65,7 @@ export const RoadwayScalarAnalysisPresets = {
     legendLabel: 'Temperature',
     range: { min: 18, max: 38 },
     colormap: 'rainbow',
-    tags: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
+    keywords: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
   },
   CO: {
     id: 'CO',
@@ -76,7 +76,7 @@ export const RoadwayScalarAnalysisPresets = {
     range: { min: 0, max: 100 },
     colormap: 'heat',
     warningThreshold: 24,
-    tags: ['monitoring', 'environmental', 'gas', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
+    keywords: ['monitoring', 'environmental', 'gas', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
   },
   humidity: {
     id: 'humidity',
@@ -86,7 +86,7 @@ export const RoadwayScalarAnalysisPresets = {
     legendLabel: 'Humidity',
     range: { min: 20, max: 100 },
     colormap: 'viridis',
-    tags: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
+    keywords: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
   },
   CH4: {
     id: 'CH4',
@@ -97,7 +97,7 @@ export const RoadwayScalarAnalysisPresets = {
     range: { min: 0, max: 2 },
     colormap: 'heat',
     warningThreshold: 1,
-    tags: ['monitoring', 'environmental', 'gas', 'safety', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
+    keywords: ['monitoring', 'environmental', 'gas', 'safety', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
   },
   scalar: {
     id: 'scalar',
@@ -107,6 +107,6 @@ export const RoadwayScalarAnalysisPresets = {
     legendLabel: 'Scalar value',
     range: { min: 0, max: 100 },
     colormap: 'rainbow',
-    tags: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
+    keywords: ['monitoring', 'environmental', 'temporal', 'scalar-state', 'scene', 'chart', 'legend', 'selection-linked', 'time-synchronized']
   }
 };

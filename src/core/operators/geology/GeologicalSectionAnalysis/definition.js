@@ -12,7 +12,8 @@ export const GeologicalSectionAnalysisDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Spatial',
-    auxiliaryTags: [
+    taskFamilies: ['GEO'],
+    keywords: [
       'geology',
       'section',
       'slice',

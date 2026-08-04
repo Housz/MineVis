@@ -1,6 +1,7 @@
 import { DefaultSourceAdaptorRegistry } from '../core/adaptors/SourceAdaptorRegistry.js';
 import { SemanticContractRegistry } from '../core/semantics/SemanticContractRegistry.js';
 import { normalizeDataNodeParams, semanticizeDataNode } from '../core/nodes/DataNodes.js';
+import { normalizeNodeDiscovery } from '../core/discovery/TaskFamilyTaxonomy.js';
 import { generateCssGradient } from '../utils/colors.js';
 import {
   createInspectorDeleteFooter,
@@ -369,12 +370,14 @@ export class Inspector {
         : validation?.valid
           ? { label: 'Ready', tone: 'success' }
           : { label: 'Not ready', tone: 'neutral' };
+    const definition = window.minevisGraph?.definitionRegistry?.get(node.typeId);
     slot.appendChild(createInspectorNodeSummary({
       node,
       category: 'Data node',
       meta: [node.params.datasetType, contract?.class || node.params.semanticClass].filter(Boolean).join(' / '),
       description: contract?.description || 'Project data organized as a reusable mining object.',
-      status
+      status,
+      taskFamilies: normalizeNodeDiscovery(definition).taskFamilies
     }));
   }
 
@@ -831,7 +834,8 @@ export class Inspector {
       node,
       category: 'Operator',
       meta: primaryClass + ' / ' + requirements.length + ' inputs',
-      description: 'Consumes semantic datasets and creates visual contributions.'
+      description: 'Consumes semantic datasets and creates visual contributions.',
+      taskFamilies: normalizeNodeDiscovery(definition).taskFamilies
     }));
 
     if (requirements.length) {

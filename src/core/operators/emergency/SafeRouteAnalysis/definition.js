@@ -13,7 +13,8 @@ export const SafeRouteAnalysisDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Topological',
-    auxiliaryTags: [
+    taskFamilies: ['HAZ', 'MOB'],
+    keywords: [
       'emergency',
       'evacuation',
       'routing',

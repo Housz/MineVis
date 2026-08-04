@@ -12,7 +12,8 @@ export const BranchAirflowTrendInspectionDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Temporal',
-    auxiliaryTags: [
+    taskFamilies: ['VENT'],
+    keywords: [
       'ventilation',
       'airflow-state',
       'branch',

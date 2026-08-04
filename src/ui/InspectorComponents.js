@@ -1,3 +1,5 @@
+import { appendTaskFamilyChips } from './TaskFamilyChips.js';
+
 function appendText(parent, className, value) {
   const element = document.createElement('span');
   element.className = className;
@@ -56,7 +58,8 @@ export function createInspectorNodeSummary({
   category,
   meta = '',
   description = '',
-  status = null
+  status = null,
+  taskFamilies = []
 }) {
   const root = document.createElement('div');
   root.className = 'inspector-node-summary';
@@ -80,6 +83,13 @@ export function createInspectorNodeSummary({
   if (meta) {
     const metaElement = appendText(root, 'inspector-node-meta', meta);
     metaElement.title = meta;
+  }
+  if (taskFamilies.length) {
+    const families = document.createElement('div');
+    families.className = 'inspector-task-families';
+    families.setAttribute('aria-label', 'Task families');
+    appendTaskFamilyChips(families, taskFamilies);
+    root.appendChild(families);
   }
   if (description) {
     const descriptionElement = document.createElement('p');

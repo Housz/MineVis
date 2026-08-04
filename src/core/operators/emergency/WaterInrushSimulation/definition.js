@@ -12,7 +12,8 @@ export const WaterInrushSimulationDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Simulation',
-    auxiliaryTags: [
+    taskFamilies: ['HAZ'],
+    keywords: [
       'emergency',
       'water-inrush',
       'scenario',

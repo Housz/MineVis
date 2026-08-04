@@ -1,4 +1,5 @@
 import { DatasetDefinitionRegistry } from '../datasets/definitions/index.js';
+import { normalizeDiscoveryMetadata } from '../discovery/TaskFamilyTaxonomy.js';
 
 function clone(value) {
   if (value == null) return value;
@@ -29,6 +30,7 @@ export function defineDataNodePreset(preset) {
     sourceSlots: {},
     defaultRoleMapping: {},
     ...preset,
+    discovery: normalizeDiscoveryMetadata(preset.discovery || {}),
     sourceSlots: Object.freeze(clone(preset.sourceSlots || {})),
     defaultRoleMapping: Object.freeze(clone(preset.defaultRoleMapping || {})),
     output: Object.freeze({ ...preset.output })
@@ -76,6 +78,7 @@ export class DataNodePresetRegistryClass {
       sourceSlots: definition.defaultParams?.sources || {},
       defaultRoleMapping: definition.defaultParams?.roleMapping || {},
       descriptorSupport: Boolean(definition.defaultParams?.sources?.descriptor),
+      discovery: definition.discovery || {},
       output: {
         portId: output?.id || 'dataset',
         type: output?.type || datasetDefinition.datasetType
@@ -89,6 +92,7 @@ export class DataNodePresetRegistryClass {
       representationProfile: preset.representationProfile,
       sourceSlots: preset.sourceSlots,
       descriptorSupport: preset.descriptorSupport,
+      discovery: preset.discovery,
       preset
     });
   }

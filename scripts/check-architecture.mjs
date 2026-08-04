@@ -23,11 +23,44 @@ import {
   ModuleDefinitionRegistry
 } from '../src/core/modules/ModuleNodes.js';
 import { SemanticContractRegistry } from '../src/core/semantics/SemanticContractRegistry.js';
+import {
+  TaskFamilyTaxonomy,
+  normalizeNodeDiscovery
+} from '../src/core/discovery/TaskFamilyTaxonomy.js';
 
 const errors = [];
 const check = (condition, message) => {
   if (!condition) errors.push(message);
 };
+
+const discoveryKeywordPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const taskFamilyCodes = new Set(TaskFamilyTaxonomy.map((family) => family.code));
+
+function checkNodeDiscovery(definition) {
+  let discovery;
+  try {
+    discovery = normalizeNodeDiscovery(definition);
+  } catch (error) {
+    errors.push(`Node ${definition.typeId} has invalid discovery metadata: ${error.message || error}`);
+    return;
+  }
+  check(discovery.taskFamilies.length > 0,
+    `Node ${definition.typeId} has no task-family tags.`);
+  check(discovery.keywords.length > 0,
+    `Node ${definition.typeId} has no discovery keywords.`);
+  check(new Set(discovery.taskFamilies).size === discovery.taskFamilies.length,
+    `Node ${definition.typeId} has duplicate task-family tags.`);
+  check(new Set(discovery.keywords).size === discovery.keywords.length,
+    `Node ${definition.typeId} has duplicate discovery keywords.`);
+  discovery.taskFamilies.forEach((code) => {
+    check(taskFamilyCodes.has(code),
+      `Node ${definition.typeId} uses unknown task-family code ${code}.`);
+  });
+  discovery.keywords.forEach((keyword) => {
+    check(discoveryKeywordPattern.test(keyword),
+      `Node ${definition.typeId} has non-canonical keyword ${keyword}.`);
+  });
+}
 
 const operatorRoot = resolve(process.cwd(), 'src/core/operators');
 const operatorPackages = {
@@ -205,6 +238,9 @@ check(CanonicalDatasetTaxonomy.length === 8,
   `Expected 8 canonical Dataset taxonomy classes, received ${CanonicalDatasetTaxonomy.length}.`);
 check(new Set(CanonicalDatasetTaxonomy.map((item) => item.id)).size === 8,
   'Canonical Dataset taxonomy IDs are not unique.');
+check(TaskFamilyTaxonomy.length === 8,
+  `Expected 8 Operator task families, received ${TaskFamilyTaxonomy.length}.`);
+check(taskFamilyCodes.size === 8, 'Operator task-family codes are not unique.');
 
 check(BuiltInDatasetDefinitions.length === 12,
   `Expected 12 Dataset definitions, received ${BuiltInDatasetDefinitions.length}.`);
@@ -242,6 +278,7 @@ check(!readFileSync(dataNodeRuntimePath, 'utf8').includes('BuiltInDataNodeDefini
 check(DataNodePresetRegistry.list().length === DataNodeDefinitions.length,
   'Data Node preset registry and public definitions have different sizes.');
 DataNodeDefinitions.forEach((definition) => {
+  checkNodeDiscovery(definition);
   const preset = DataNodePresetRegistry.get(definition.typeId);
   check(Boolean(preset), `Data Node ${definition.typeId} has no preset definition.`);
   check(Boolean(DatasetDefinitionRegistry.get(preset?.datasetId)),
@@ -249,6 +286,8 @@ DataNodeDefinitions.forEach((definition) => {
   const output = definition.ports?.find((port) => port.direction === 'out');
   check(output?.type === preset?.output?.type,
     `Data Node ${definition.typeId} output does not match its preset.`);
+  check(JSON.stringify(definition.discovery) === JSON.stringify(preset?.discovery),
+    `Data Node ${definition.typeId} discovery metadata does not match its preset.`);
 });
 
 check(OperatorNodeDefinitions.length === 18,
@@ -256,11 +295,16 @@ check(OperatorNodeDefinitions.length === 18,
 check(OperatorManifestRegistry.list().length === 18,
   `Expected 18 explicit Operator manifests, received ${OperatorManifestRegistry.list().length}.`);
 OperatorNodeDefinitions.forEach((definition) => {
+  checkNodeDiscovery(definition);
   const validation = validateOperatorDefinition(definition, { requireExplicitManifest: true });
   validation.errors.forEach((message) => errors.push(message));
   const manifest = definition.operatorManifest;
   check(manifest.typeId === definition.typeId,
     `Operator manifest type mismatch for ${definition.typeId}.`);
+  check(JSON.stringify(manifest.taxonomy) === JSON.stringify(definition.taxonomy),
+    `Operator manifest taxonomy mismatch for ${definition.typeId}.`);
+  check(!Object.hasOwn(definition.taxonomy || {}, 'auxiliaryTags'),
+    `Operator ${definition.typeId} still exposes legacy auxiliaryTags.`);
 
   const runtime = definition.createRuntime().createOperator({
     id: `architecture:${definition.typeId}`,

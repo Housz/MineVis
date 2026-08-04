@@ -37,7 +37,8 @@ export function createRoadwayScalarAnalysisDefinition(preset) {
     color: '#f2a51a',
     taxonomy: {
       primaryClass: 'Spatial',
-      auxiliaryTags: preset.tags
+      taskFamilies: ['ENV'],
+      keywords: preset.keywords
     },
     inputRequirements: RoadwayScalarStateAnalysisInputRequirements,
     ports: [

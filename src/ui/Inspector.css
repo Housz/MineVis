@@ -489,3 +489,15 @@
   font-size: var(--editor-font-body);
   text-align: center;
 }
+
+.inspector-task-families {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+#inspector .inspector-task-families .task-family-chip {
+  min-height: 16px;
+  padding: 0 5px;
+}

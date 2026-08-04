@@ -1,4 +1,5 @@
 import { adoptOperatorRuntime } from './BaseOperatorRuntime.js';
+import { normalizeOperatorTaxonomy } from '../../discovery/TaskFamilyTaxonomy.js';
 
 const PRIMARY_CLASSES = new Set(['Spatial', 'Topological', 'Temporal', 'Simulation']);
 
@@ -119,6 +120,7 @@ export function validateOperatorDefinition(definition, { requireExplicitManifest
 }
 
 export function formalizeOperatorDefinition(definition, explicitManifest = null) {
+  const taxonomy = normalizeOperatorTaxonomy(definition.taxonomy || {});
   const existing = definition.operatorManifest || {};
   const provided = explicitManifest || {};
   const context = normalizeContext(provided.context || definition.context || existing.context);
@@ -146,7 +148,7 @@ export function formalizeOperatorDefinition(definition, explicitManifest = null)
     schemaVersion: 1,
     explicit: Boolean(explicitManifest?.explicit || definition.manifestExplicit || existing.explicit),
     typeId: definition.typeId,
-    taxonomy: definition.taxonomy,
+    taxonomy,
     inputs: provided.inputs || definition.inputs || existing.inputs || inputManifest(definition),
     parameters: provided.parameters || definition.parameters || existing.parameters || {
       defaults: definition.defaultParams || {},
@@ -169,6 +171,7 @@ export function formalizeOperatorDefinition(definition, explicitManifest = null)
     category: 'Operator',
     color: '#f2a51a',
     ...definition,
+    taxonomy,
     inputs: manifest.inputs,
     parameters: manifest.parameters,
     context: manifest.context,

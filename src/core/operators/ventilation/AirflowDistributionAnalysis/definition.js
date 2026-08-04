@@ -12,7 +12,8 @@ export const AirflowDistributionAnalysisDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Topological',
-    auxiliaryTags: [
+    taskFamilies: ['VENT'],
+    keywords: [
       'ventilation',
       'airflow-state',
       'graph-supported-field',

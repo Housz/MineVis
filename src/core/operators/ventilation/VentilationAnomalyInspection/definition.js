@@ -12,7 +12,8 @@ export const VentilationAnomalyInspectionDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Topological',
-    auxiliaryTags: [
+    taskFamilies: ['VENT'],
+    keywords: [
       'ventilation',
       'diagnostic',
       'anomaly',

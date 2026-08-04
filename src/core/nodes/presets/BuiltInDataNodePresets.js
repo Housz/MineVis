@@ -280,6 +280,26 @@ const geologicalAttributeModelDefaults = {
   roleMapping: defaultRoleMapping('GeologicalAttributeModelContract')
 };
 
+const READING_DISCOVERY_KEYWORDS = {
+  temperature: ['sensor', 'reading', 'temperature', 'time-series', 'environmental', 'monitoring'],
+  CO: ['sensor', 'reading', 'carbon-monoxide', 'co', 'gas', 'time-series'],
+  humidity: ['sensor', 'reading', 'humidity', 'relative-humidity', 'time-series'],
+  CH4: ['sensor', 'reading', 'methane', 'ch4', 'gas', 'time-series'],
+  environmental: ['sensor', 'reading', 'environmental', 'scalar-state', 'time-series']
+};
+
+const GEOLOGY_DISCOVERY_BY_TYPE = {
+  LayeredGeologicalBodyDataNode: ['layer', 'stratigraphy', 'lithology', 'surface', 'geological-body'],
+  VolumetricGeologicalBodyDataNode: ['volume', 'block-model', 'orebody', 'resource', 'geological-body'],
+  GeologicalBodyDataNode: ['geological-body', 'lithology', 'geometry', 'resource'],
+  BoreholeDataNode: ['borehole', 'drilling', 'trajectory', 'interval', 'assay', 'stratigraphy'],
+  GeologicalStructureDataNode: ['fault', 'fold', 'fracture', 'structure', 'trace'],
+  ResourceBlockModelDataNode: ['block-model', 'grade', 'resource', 'volume', 'uncertainty'],
+  CoalSeamAttributeModelDataNode: ['coal', 'seam', 'layer', 'thickness', 'ash', 'sulfur', 'calorific-value', 'gas-content'],
+  GeologicalRiskUncertaintyModelDataNode: ['risk', 'uncertainty', 'geological-hazard', 'attribute-field'],
+  GeologicalAttributeModelDataNode: ['attribute-field', 'geology', 'resource', 'sample']
+};
+
 const readingTypeIds = {
   temperature: 'SensorReadingsDataNode',
   CO: 'COSensorReadingsDataNode',
@@ -313,6 +333,10 @@ function createReadingsDefinition(preset) {
     category: preset.id === 'environmental' ? 'Data / Generic' : 'Data',
     libraryCategory: 'Monitoring & Sensing',
     color: '#1f7ad6',
+    discovery: {
+      taskFamilies: ['ENV'],
+      keywords: READING_DISCOVERY_KEYWORDS[preset.id] || READING_DISCOVERY_KEYWORDS.environmental
+    },
     ports: outputPort('Sensor Readings', 'SensorReadingsDataset'),
     defaultParams: readingDefaultsFromPreset(preset),
     inlineControls: [
@@ -339,6 +363,7 @@ function createSemanticDataDefinition({ typeId, label, portName, portType, defau
     category: 'Data',
     libraryCategory,
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['GEO'], keywords: GEOLOGY_DISCOVERY_BY_TYPE[typeId] || ['geology'] },
     ports: outputPort(portName, portType),
     defaultParams,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -361,6 +386,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'Roadways & Infrastructure',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['ENV', 'VENT', 'HAZ', 'GEO', 'INFRA', 'MOB'], keywords: ['tunnel', 'geometry', 'topology', 'network', 'infrastructure'] },
     ports: outputPort('Roadway', 'RoadwayDataset'),
     defaultParams: roadwayDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -380,6 +406,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'Monitoring & Sensing',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['ENV'], keywords: ['sensor', 'registry', 'location', 'monitoring', 'instrumentation'] },
     ports: outputPort('Sensor Registry', 'SensorRegistryDataset'),
     defaultParams: registryDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -415,6 +442,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'Ventilation & Utility Network',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['VENT', 'HAZ'], keywords: ['ventilation', 'airway', 'branch', 'facility', 'topology', 'network'] },
     ports: outputPort('Ventilation Network', 'VentilationNetworkDataset'),
     defaultParams: ventilationNetworkDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -434,6 +462,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'Ventilation & Utility Network',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['VENT', 'HAZ'], keywords: ['ventilation', 'airflow', 'velocity', 'pressure', 'branch', 'time-series'] },
     ports: outputPort('Airflow State', 'AirflowStateDataset'),
     defaultParams: airflowStateDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -453,6 +482,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'People & Vehicles',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['HAZ', 'MOB'], keywords: ['people', 'personnel', 'location', 'mobility', 'evacuation'] },
     ports: outputPort('People', 'PeopleDataset'),
     defaultParams: peopleDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -472,6 +502,7 @@ const dataNodeDefinitions = [
     category: 'Data',
     libraryCategory: 'Safety & Emergency',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['HAZ', 'MOB'], keywords: ['refuge', 'exit', 'emergency-resource', 'shelter', 'evacuation', 'response'] },
     ports: outputPort('Emergency Resources', 'EmergencyResourcesDataset'),
     defaultParams: emergencyResourcesDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],
@@ -491,6 +522,7 @@ const dataNodeDefinitions = [
     category: 'Data / Advanced',
     libraryCategory: 'Safety & Emergency',
     color: '#1f7ad6',
+    discovery: { taskFamilies: ['HAZ', 'MOB'], keywords: ['hazard', 'risk', 'passability', 'roadway', 'emergency', 'state'] },
     ports: outputPort('Roadway Hazard State', 'RoadwayHazardStateDataset'),
     defaultParams: roadwayHazardStateDefaults,
     inlineControls: [{ type: 'sources', label: 'Sources' }],

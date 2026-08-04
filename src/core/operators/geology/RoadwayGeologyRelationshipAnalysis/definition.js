@@ -12,7 +12,8 @@ export const RoadwayGeologyRelationshipAnalysisDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Spatial',
-    auxiliaryTags: [
+    taskFamilies: ['GEO', 'INFRA'],
+    keywords: [
       'geology',
       'roadway',
       'relationship',

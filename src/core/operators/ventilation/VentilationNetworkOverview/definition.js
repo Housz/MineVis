@@ -12,7 +12,8 @@ export const VentilationNetworkOverviewDefinition = defineOperator({
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Topological',
-    auxiliaryTags: [
+    taskFamilies: ['VENT'],
+    keywords: [
       'ventilation',
       'overview',
       'spatial-reference',

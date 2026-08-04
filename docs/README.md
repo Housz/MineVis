@@ -59,11 +59,17 @@ defineDataNodePreset({
   label: 'Example Data',
   datasetId: 'example',
   representationProfile: 'default',
+  discovery: {
+    taskFamilies: ['ENV'],
+    keywords: ['sensor', 'time-series']
+  },
   sourceSlots: {},
   defaultRoleMapping: {},
   output: { portId: 'dataset', type: 'ExampleDataset' }
 });
 ```
+
+Task-family tags describe implemented project uses of a Data Node preset; keywords describe its common objects, measurements, and representations. They are definition metadata used by the Editor library and never enter Graph JSON.
 
 Use the [Roadway Dataset package](../src/core/datasets/Roadway/) and [Sensor Readings Dataset package](../src/core/datasets/SensorReadings/) as references. Register new Dataset definitions through the built-in Dataset definition index and expose new Data Node definitions through the existing Data Node facade.
 
@@ -78,7 +84,11 @@ export const ExampleOperatorDefinition = defineOperator({
   RuntimeClass: ExampleOperatorRuntime,
   typeId: 'ExampleOperator',
   label: 'Example Analysis',
-  taxonomy: { primaryClass: 'Spatial', auxiliaryTags: ['example'] },
+  taxonomy: {
+    primaryClass: 'Spatial',
+    taskFamilies: ['ENV'],
+    keywords: ['sensor', 'time-series']
+  },
   inputRequirements: ExampleInputRequirements,
   ports: [
     { id: 'data', name: 'Data', direction: 'in', type: 'ExampleDataset' },
@@ -88,6 +98,8 @@ export const ExampleOperatorDefinition = defineOperator({
   paramSchema: []
 });
 ```
+
+Keep the primary class limited to Spatial, Topological, Temporal, or Simulation. Use the lightweight task-family codes ENV, VENT, HAZ, GEO, INFRA, PROD, MOB, and ROBOT for project-oriented discovery; one Operator may belong to several task families.
 
 Add the explicit D-O-M manifest to the appropriate manifest registry. It describes the capability rather than its DOM or Three.js implementation:
 

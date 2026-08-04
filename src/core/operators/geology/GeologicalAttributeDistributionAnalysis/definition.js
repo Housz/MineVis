@@ -12,7 +12,8 @@ export const GeologicalAttributeDistributionAnalysisDefinition = defineOperator(
   color: '#f2a51a',
   taxonomy: {
     primaryClass: 'Spatial',
-    auxiliaryTags: [
+    taskFamilies: ['GEO'],
+    keywords: [
       'geology',
       'resource',
       'attribute-field',

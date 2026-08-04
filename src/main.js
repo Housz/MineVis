@@ -3,10 +3,12 @@ import { DataNodeDefinitions } from './core/nodes/DataNodes.js';
 import { OperatorNodeDefinitions } from './core/operators/OperatorNodes.js';
 import { ModuleNodeDefinitions } from './core/modules/ModuleNodes.js';
 import { NodeDefinitionRegistry } from './core/graph/NodeDefinitionRegistry.js';
+import { NodeDiscoveryIndex } from './core/discovery/NodeDiscoveryIndex.js';
 import { GRAPH_SCHEMA_VERSION, GraphModel } from './core/graph/GraphModel.js';
 import { listBuiltInGraphs } from './core/graph/BuiltInGraphRegistry.js';
 import { NodeEditor } from './ui/NodeEditor.js';
 import { Inspector } from './ui/Inspector.js';
+import { NodeLibraryPicker } from './ui/NodeLibraryPicker.js';
 import { appPagePath } from './utils/appPath.js';
 import mineVisLogoUrl from './assets/MineVisLogo.png';
 import { renderLucideIcons } from './ui/LucideIcons.js';
@@ -22,12 +24,16 @@ app.innerHTML = `
         </div>
         <span class="toolbar-divider" aria-hidden="true"></span>
         <div class="toolbar-group toolbar-create-group" aria-label="Create nodes">
-          <label class="toolbar-select">Data
-            <select id="add-data-node"></select>
-          </label>
-          <label class="toolbar-select">Operator
-            <select id="add-operator-node"></select>
-          </label>
+          <button id="add-data-node" class="toolbar-button node-library-trigger kind-data" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <i data-lucide="database" aria-hidden="true"></i>
+            <span>Data</span>
+            <i class="node-library-trigger-chevron" data-lucide="chevron-down" aria-hidden="true"></i>
+          </button>
+          <button id="add-operator-node" class="toolbar-button node-library-trigger kind-operator" type="button" aria-haspopup="dialog" aria-expanded="false">
+            <i data-lucide="workflow" aria-hidden="true"></i>
+            <span>Operator</span>
+            <i class="node-library-trigger-chevron" data-lucide="chevron-down" aria-hidden="true"></i>
+          </button>
           <button id="btn-add-module-node" class="toolbar-button" type="button">
             <i data-lucide="box" aria-hidden="true"></i>
             <span>Add module</span>
@@ -99,19 +105,6 @@ app.innerHTML = `
 `;
 
 renderLucideIcons(app);
-
-const DataCategories = [
-  'Roadways & Infrastructure',
-  'Geology & Resources',
-  'Monitoring & Sensing',
-  'Production & Operations',
-  'Ventilation & Utility Network',
-  'People & Vehicles',
-  'Robots & Equipment',
-  'Safety & Emergency'
-];
-
-const OperatorCategories = ['Spatial', 'Topological', 'Temporal', 'Simulation'];
 
 const definitionRegistry = new NodeDefinitionRegistry();
 [...DataNodeDefinitions, ...OperatorNodeDefinitions, ...ModuleNodeDefinitions].forEach((definition) =>
@@ -207,15 +200,8 @@ editor.render();
 editor.refreshDataStatuses();
 
 const definitions = definitionRegistry.list();
-const dataDefinitions = definitions.filter((definition) => definition.kind === 'data');
-const operatorDefinitions = definitions.filter((definition) => definition.kind === 'operator');
 const moduleDefinition = definitions.find((definition) => definition.kind === 'module');
-
-function definitionCategory(definition) {
-  if (definition.kind === 'data') return definition.libraryCategory || 'Monitoring & Sensing';
-  if (definition.kind === 'operator') return definition.libraryCategory || definition.taxonomy?.primaryClass || 'Spatial';
-  return 'Module';
-}
+const nodeDiscoveryIndex = new NodeDiscoveryIndex(definitions);
 
 function editorCenterWorld() {
   const rect = document.querySelector('#editor').getBoundingClientRect();
@@ -229,47 +215,36 @@ function addNode(typeId, position = editorCenterWorld()) {
   return node;
 }
 
-function populateSelect(select, defs, categories, placeholder) {
-  select.innerHTML = '';
-  const first = document.createElement('option');
-  first.value = '';
-  first.textContent = placeholder;
-  select.appendChild(first);
-  categories.forEach((category) => {
-    const groupDefs = defs.filter((definition) => definitionCategory(definition) === category);
-    if (!groupDefs.length) return;
-    const optGroup = document.createElement('optgroup');
-    optGroup.label = category;
-    groupDefs.forEach((definition) => {
-      const option = document.createElement('option');
-      option.value = definition.typeId;
-      option.textContent = definition.label;
-      optGroup.appendChild(option);
-    });
-    select.appendChild(optGroup);
-  });
-}
-
-const dataSelect = document.querySelector('#add-data-node');
-const operatorSelect = document.querySelector('#add-operator-node');
-populateSelect(dataSelect, dataDefinitions, DataCategories, 'Add data...');
-populateSelect(operatorSelect, operatorDefinitions, OperatorCategories, 'Add operator...');
-
-dataSelect.addEventListener('change', () => {
-  if (!dataSelect.value) return;
-  addNode(dataSelect.value);
-  dataSelect.value = '';
+const nodeLibraryPicker = new NodeLibraryPicker({
+  index: nodeDiscoveryIndex,
+  onSelect(definition, { position } = {}) {
+    addNode(definition.typeId, position || editorCenterWorld());
+  }
 });
 
-operatorSelect.addEventListener('change', () => {
-  if (!operatorSelect.value) return;
-  addNode(operatorSelect.value);
-  operatorSelect.value = '';
+const dataLibraryButton = document.querySelector('#add-data-node');
+const operatorLibraryButton = document.querySelector('#add-operator-node');
+
+dataLibraryButton.addEventListener('click', () => {
+  nodeLibraryPicker.toggle({ trigger: dataLibraryButton, kinds: ['data'] });
+});
+
+operatorLibraryButton.addEventListener('click', () => {
+  nodeLibraryPicker.toggle({ trigger: operatorLibraryButton, kinds: ['operator'] });
 });
 
 document.querySelector('#btn-add-module-node').addEventListener('click', () => {
+  nodeLibraryPicker.close({ restoreFocus: false });
   if (moduleDefinition) addNode(moduleDefinition.typeId);
 });
+
+editor.onCanvasContextMenu = (event) => {
+  nodeLibraryPicker.open({
+    kinds: ['data', 'operator', 'module'],
+    position: event.world,
+    clientPoint: { x: event.clientX, y: event.clientY }
+  });
+};
 
 const collapseNodesButton = document.querySelector('#btn-collapse-nodes');
 
@@ -300,204 +275,6 @@ collapseNodesButton.addEventListener('click', (event) => {
 });
 
 updateCollapseNodesButton();
-
-function groupedDefinitionsForMenu(defs, categories) {
-  return categories
-    .map((category) => ({
-      category,
-      items: defs.filter((definition) => definitionCategory(definition) === category)
-    }))
-    .filter((group) => group.items.length);
-}
-
-const contextMenu = document.createElement('div');
-contextMenu.id = 'node-context-menu';
-contextMenu.className = 'node-context-menu hidden';
-contextMenu.setAttribute('aria-label', 'Add node');
-contextMenu.setAttribute('aria-hidden', 'true');
-
-const contextMenuSearch = document.createElement('input');
-contextMenuSearch.className = 'node-search';
-contextMenuSearch.type = 'search';
-contextMenuSearch.placeholder = 'Search nodes...';
-contextMenuSearch.setAttribute('aria-label', 'Search nodes');
-
-const contextMenuContent = document.createElement('div');
-contextMenuContent.className = 'node-menu-content';
-contextMenuContent.setAttribute('role', 'menu');
-contextMenuContent.setAttribute('aria-label', 'Available nodes');
-
-contextMenu.append(contextMenuSearch, contextMenuContent);
-document.body.appendChild(contextMenu);
-
-let contextMenuWorld = null;
-let contextMenuActiveIndex = -1;
-
-function contextMenuItems() {
-  return [...contextMenuContent.querySelectorAll('.node-menu-item')];
-}
-
-function setContextMenuActive(index, { focus = false } = {}) {
-  const items = contextMenuItems();
-  if (!items.length) {
-    contextMenuActiveIndex = -1;
-    contextMenuSearch.removeAttribute('aria-activedescendant');
-    return;
-  }
-  contextMenuActiveIndex = Math.max(0, Math.min(index, items.length - 1));
-  items.forEach((item, itemIndex) => {
-    const active = itemIndex === contextMenuActiveIndex;
-    item.classList.toggle('keyboard-active', active);
-    item.setAttribute('aria-current', active ? 'true' : 'false');
-  });
-  const activeItem = items[contextMenuActiveIndex];
-  contextMenuSearch.setAttribute('aria-activedescendant', activeItem.id);
-  activeItem.scrollIntoView({ block: 'nearest' });
-  if (focus) activeItem.focus();
-}
-
-function closeContextMenu() {
-  contextMenu.classList.add('hidden');
-  contextMenu.setAttribute('aria-hidden', 'true');
-  contextMenu.style.visibility = '';
-  contextMenuWorld = null;
-  contextMenuActiveIndex = -1;
-}
-
-function renderContextMenu(filter = contextMenuSearch.value) {
-  const query = filter.trim().toLowerCase();
-  contextMenuContent.innerHTML = '';
-  contextMenuActiveIndex = -1;
-  let itemSequence = 0;
-
-  const addSection = (title, groups) => {
-    const matchedGroups = groups
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) =>
-          !query ||
-          item.label.toLowerCase().includes(query) ||
-          group.category.toLowerCase().includes(query)
-        )
-      }))
-      .filter((group) => group.items.length);
-    if (!matchedGroups.length) return;
-
-    const section = document.createElement('section');
-    section.className = 'node-menu-section ' + title.toLowerCase();
-    section.setAttribute('role', 'group');
-    section.setAttribute('aria-label', title);
-
-    const heading = document.createElement('div');
-    heading.className = 'node-menu-title';
-    heading.textContent = title;
-    section.appendChild(heading);
-
-    matchedGroups.forEach((group) => {
-      const category = document.createElement('div');
-      category.className = 'node-menu-category';
-      category.textContent = group.category;
-      category.setAttribute('role', 'presentation');
-      section.appendChild(category);
-
-      group.items.forEach((definition) => {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.id = 'node-menu-item-' + itemSequence;
-        button.className = 'node-menu-item kind-' + definition.kind;
-        button.textContent = definition.label;
-        button.title = definition.label;
-        button.setAttribute('role', 'menuitem');
-        button.setAttribute('aria-current', 'false');
-        button.addEventListener('pointerenter', () => {
-          const index = contextMenuItems().indexOf(button);
-          if (index >= 0) setContextMenuActive(index);
-        });
-        button.addEventListener('click', () => {
-          addNode(definition.typeId, contextMenuWorld || editorCenterWorld());
-          closeContextMenu();
-        });
-        itemSequence += 1;
-        section.appendChild(button);
-      });
-    });
-    contextMenuContent.appendChild(section);
-  };
-
-  addSection('Data', groupedDefinitionsForMenu(dataDefinitions, DataCategories));
-  addSection('Operator', groupedDefinitionsForMenu(operatorDefinitions, OperatorCategories));
-  if (!query || 'module workspace'.includes(query)) {
-    addSection('Module', [{ category: 'Workspace', items: moduleDefinition ? [moduleDefinition] : [] }]);
-  }
-
-  if (!contextMenuContent.children.length) {
-    const empty = document.createElement('div');
-    empty.className = 'node-menu-empty';
-    empty.textContent = 'No matching nodes.';
-    contextMenuContent.appendChild(empty);
-    contextMenuSearch.removeAttribute('aria-activedescendant');
-    return;
-  }
-  setContextMenuActive(0);
-}
-
-contextMenuSearch.addEventListener('input', () => {
-  renderContextMenu(contextMenuSearch.value);
-});
-
-contextMenu.addEventListener('keydown', (event) => {
-  const items = contextMenuItems();
-  if (event.key === 'Escape') {
-    event.preventDefault();
-    closeContextMenu();
-    return;
-  }
-  if (!items.length) return;
-  if (event.key === 'ArrowDown') {
-    event.preventDefault();
-    setContextMenuActive(contextMenuActiveIndex + 1);
-  } else if (event.key === 'ArrowUp') {
-    event.preventDefault();
-    setContextMenuActive(contextMenuActiveIndex <= 0 ? items.length - 1 : contextMenuActiveIndex - 1);
-  } else if (event.key === 'Home') {
-    event.preventDefault();
-    setContextMenuActive(0);
-  } else if (event.key === 'End') {
-    event.preventDefault();
-    setContextMenuActive(items.length - 1);
-  } else if (event.key === 'Enter' && contextMenuActiveIndex >= 0) {
-    event.preventDefault();
-    items[contextMenuActiveIndex].click();
-  }
-});
-
-function openContextMenu(event) {
-  contextMenuWorld = event.world;
-  contextMenuSearch.value = '';
-  renderContextMenu('');
-  contextMenu.style.left = '0px';
-  contextMenu.style.top = '0px';
-  contextMenu.style.visibility = 'hidden';
-  contextMenu.classList.remove('hidden');
-  contextMenu.setAttribute('aria-hidden', 'false');
-
-  const margin = 6;
-  const rect = contextMenu.getBoundingClientRect();
-  const left = Math.min(event.clientX, window.innerWidth - rect.width - margin);
-  const top = Math.min(event.clientY, window.innerHeight - rect.height - margin);
-  contextMenu.style.left = Math.max(margin, left) + 'px';
-  contextMenu.style.top = Math.max(margin, top) + 'px';
-  contextMenu.style.visibility = '';
-  contextMenuSearch.focus();
-  contextMenuSearch.select();
-}
-editor.onCanvasContextMenu = openContextMenu;
-document.addEventListener('pointerdown', (event) => {
-  if (!contextMenu.classList.contains('hidden') && !contextMenu.contains(event.target)) closeContextMenu();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeContextMenu();
-});
 
 const builtInGraphSelect = document.querySelector('#built-in-graph-select');
 const builtInGraphByName = new Map(builtInGraphs.map((preset) => [preset.name, preset]));
