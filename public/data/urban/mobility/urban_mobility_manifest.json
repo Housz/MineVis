@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "bundleType": "urban-mobility-network",
+  "crs": "EPSG:3879",
+  "origin": [
+    25500000.0,
+    6675000.0
+  ],
+  "snapTolerance": 0.1,
+  "intersectionPolicy": "same-grade planar intersections",
+  "bounds": {
+    "min": [
+      -9288.982644349337,
+      0,
+      -11982.566999999806
+    ],
+    "max": [
+      13942.778094910085,
+      0,
+      6576.935999999754
+    ]
+  },
+  "layout": {
+    "edgeStride": 8,
+    "pathStride": 2,
+    "associationStride": 2
+  },
+  "assets": {
+    "nodes": "urban_mobility_nodes.bin",
+    "edges": "urban_mobility_edges.bin",
+    "paths": "urban_mobility_paths.bin",
+    "associations": "urban_mobility_climate_associations.bin"
+  },
+  "counts": {
+    "sourceEntityCount": 110925,
+    "geometryEntityCount": 110627,
+    "missingGeometryCount": 298,
+    "nodeCount": 76835,
+    "edgeCount": 110884,
+    "pathPointCount": 470734,
+    "componentCount": 209,
+    "largestComponentNodeCount": 75611,
+    "directionWarningCount": 23871
+  }
+}

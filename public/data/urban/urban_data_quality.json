@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "scope": "Kalasatama, Helsinki",
+  "crs": "EPSG:3879",
+  "origin": {
+    "easting": 25498725.479,
+    "northing": 6674655.078,
+    "elevation": -44.726
+  },
+  "gml": {
+    "buildingElementCount": 2980,
+    "duplicateBuildingIdCount": 61,
+    "uniqueBuildingCount": 2919,
+    "renderableBuildingCount": 2919,
+    "triangleCount": 178856,
+    "lodCounts": {
+      "LoD1": 2666,
+      "LoD2-surfaces": 253
+    },
+    "rawBounds": {
+      "minimum": [
+        25497159.751,
+        6672444.921,
+        -44.726
+      ],
+      "maximum": [
+        25500291.207,
+        6676865.235,
+        136.5615
+      ]
+    }
+  },
+  "energyAtlas": {
+    "matchedBuildingCount": 2605,
+    "coverage": {
+      "energy_source": 1570,
+      "heating_method": 1715,
+      "energy_efficiency_class": 58,
+      "energy_efficiency_number": 5,
+      "energy_certificate_class": 85,
+      "energy_certificate_number": 85,
+      "heating_system_description": 85,
+      "ventilation_system_description": 85,
+      "window_replacement": 211,
+      "heat_recovery_upgrade": 8,
+      "wall_insulation_upgrade": 110,
+      "roof_insulation_upgrade": 24
+    },
+    "coverageFraction": {
+      "energy_source": 0.5378554299417608,
+      "heating_method": 0.5875299760191847,
+      "energy_efficiency_class": 0.01986981843096951,
+      "energy_efficiency_number": 0.0017129153819801302,
+      "energy_certificate_class": 0.029119561493662214,
+      "energy_certificate_number": 0.029119561493662214,
+      "heating_system_description": 0.029119561493662214,
+      "ventilation_system_description": 0.029119561493662214,
+      "window_replacement": 0.0722850291195615,
+      "heat_recovery_upgrade": 0.0027406646111682084,
+      "wall_insulation_upgrade": 0.03768413840356286,
+      "roof_insulation_upgrade": 0.008221993833504625
+    }
+  },
+  "measuredConsumption": {
+    "matchedBuildingCount": 46,
+    "yearCount": 4,
+    "qualityNotice": "HEKA values can be measured or allocated from rental determination units and may contain missing values or random error."
+  },
+  "heatingProjection": {
+    "matchedBuildingCount": 1713,
+    "positiveDemandBuildingCount": 1452,
+    "recordedZeroBuildingCount": 261,
+    "yearCount": 7,
+    "annualMetric": "Heat and domestic hot water demand",
+    "monthlyMetric": "Space-heating demand"
+  },
+  "identity": {
+    "canonical": "CityGML gml:id",
+    "joinPriority": [
+      "gml:id",
+      "normalized UUID",
+      "VTJ-PRT diagnostic only"
+    ]
+  },
+  "sources": [
+    {
+      "name": "Helsinki 3D CityGML Kalasatama",
+      "url": "https://www.hel.fi/en/decision-making/information-on-helsinki/maps-and-geospatial-data/helsinki-3d",
+      "license": "See Helsinki 3D source terms"
+    },
+    {
+      "name": "Helsinki Energy and Climate Atlas",
+      "url": "https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "HEKA consumption 2015-2018",
+      "url": "https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli",
+      "license": "CC BY 4.0"
+    },
+    {
+      "name": "Helsinki heating demand estimate 2020-2050",
+      "url": "https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli",
+      "license": "See source resource terms"
+    }
+  ],
+  "expectedCountValidation": {
+    "valid": true,
+    "mismatches": []
+  }
+}

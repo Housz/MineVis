@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "urban-data-buildings",
+      "typeId": "UrbanBuildingDataNode",
+      "kind": "data",
+      "label": "Urban Building",
+      "position": { "x": 120, "y": 150 },
+      "params": { "datasetType": "UrbanBuilding", "contractId": "UrbanBuildingContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Urban Building", "direction": "out", "type": "UrbanBuildingDataset" }]
+    },
+    {
+      "id": "urban-data-energy-profile",
+      "typeId": "BuildingEnergyProfileDataNode",
+      "kind": "data",
+      "label": "Building Energy Profile",
+      "position": { "x": 120, "y": 360 },
+      "params": { "datasetType": "BuildingEnergyProfile", "contractId": "BuildingEnergyProfileContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Building Energy Profile", "direction": "out", "type": "BuildingEnergyProfileDataset" }]
+    },
+    {
+      "id": "urban-data-consumption",
+      "typeId": "MeasuredBuildingConsumptionDataNode",
+      "kind": "data",
+      "label": "Measured Building Consumption",
+      "position": { "x": 120, "y": 570 },
+      "params": { "datasetType": "MeasuredBuildingConsumption", "contractId": "MeasuredBuildingConsumptionContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Measured Building Consumption", "direction": "out", "type": "MeasuredBuildingConsumptionDataset" }]
+    },
+    {
+      "id": "urban-data-projection",
+      "typeId": "BuildingHeatingDemandProjectionDataNode",
+      "kind": "data",
+      "label": "Building Heating Demand Projection",
+      "position": { "x": 120, "y": 780 },
+      "params": { "datasetType": "BuildingHeatingDemandProjection", "contractId": "BuildingHeatingDemandProjectionContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Building Heating Demand Projection", "direction": "out", "type": "BuildingHeatingDemandProjectionDataset" }]
+    },
+    {
+      "id": "urban-operator-energy-map",
+      "typeId": "BuildingEnergyMappingOperator",
+      "kind": "operator",
+      "label": "Building Energy Mapping",
+      "position": { "x": 720, "y": 210 },
+      "params": { "activeAttribute": "energySource", "colormap": "viridis", "showUnmatched": true, "opacity": 0.92, "uiCollapsed": true },
+      "ports": [
+        { "id": "building", "name": "Urban Building", "direction": "in", "type": "UrbanBuildingDataset" },
+        { "id": "energyProfile", "name": "Building Energy Profile", "direction": "in", "type": "BuildingEnergyProfileDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-operator-consumption",
+      "typeId": "BuildingConsumptionTrendAnalysisOperator",
+      "kind": "operator",
+      "label": "Building Consumption Trend Analysis",
+      "position": { "x": 720, "y": 500 },
+      "params": { "activeMetric": "districtHeating", "normalization": "absolute", "year": 2018, "comparisonLayout": "auto", "maxComparedItems": 8, "opacity": 0.92, "uiCollapsed": true },
+      "ports": [
+        { "id": "building", "name": "Urban Building", "direction": "in", "type": "UrbanBuildingDataset" },
+        { "id": "consumption", "name": "Measured Building Consumption", "direction": "in", "type": "MeasuredBuildingConsumptionDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-operator-projection",
+      "typeId": "HeatingDemandProjectionAnalysisOperator",
+      "kind": "operator",
+      "label": "Heating Demand Projection Analysis",
+      "position": { "x": 720, "y": 790 },
+      "params": { "year": 2050, "displayMode": "annual", "month": "january", "demandMetric": "absolute", "colormap": "heat", "comparisonLayout": "auto", "maxComparedItems": 8, "opacity": 0.92, "uiCollapsed": true },
+      "ports": [
+        { "id": "building", "name": "Urban Building", "direction": "in", "type": "UrbanBuildingDataset" },
+        { "id": "projection", "name": "Building Heating Demand Projection", "direction": "in", "type": "BuildingHeatingDemandProjectionDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-energy-module",
+      "typeId": "ModuleNode",
+      "kind": "module",
+      "label": "Urban Energy Analysis",
+      "position": { "x": 1320, "y": 500 },
+      "params": {
+        "workspaceName": "Urban Energy Analysis",
+        "functions": [
+          { "id": "function-1", "label": "Building Energy Mapping", "operatorNodeId": "urban-operator-energy-map", "customLabel": false, "placeholder": false },
+          { "id": "function-2", "label": "Building Consumption Trend Analysis", "operatorNodeId": "urban-operator-consumption", "customLabel": false, "placeholder": false },
+          { "id": "function-3", "label": "Heating Demand Projection Analysis", "operatorNodeId": "urban-operator-projection", "customLabel": false, "placeholder": false },
+          { "id": "function-4", "label": "(Add Function)", "placeholder": true }
+        ],
+        "context": { "time": true, "selection": true }
+      },
+      "ports": [
+        { "id": "function-1", "name": "Building Energy Mapping", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-2", "name": "Building Consumption Trend Analysis", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-3", "name": "Heating Demand Projection Analysis", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-4", "name": "(Add Function)", "direction": "in", "type": "OperatorRef" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "urban-edge-building-map", "from": { "nodeId": "urban-data-buildings", "portId": "dataset" }, "to": { "nodeId": "urban-operator-energy-map", "portId": "building" } },
+    { "id": "urban-edge-profile-map", "from": { "nodeId": "urban-data-energy-profile", "portId": "dataset" }, "to": { "nodeId": "urban-operator-energy-map", "portId": "energyProfile" } },
+    { "id": "urban-edge-building-consumption", "from": { "nodeId": "urban-data-buildings", "portId": "dataset" }, "to": { "nodeId": "urban-operator-consumption", "portId": "building" } },
+    { "id": "urban-edge-consumption", "from": { "nodeId": "urban-data-consumption", "portId": "dataset" }, "to": { "nodeId": "urban-operator-consumption", "portId": "consumption" } },
+    { "id": "urban-edge-building-projection", "from": { "nodeId": "urban-data-buildings", "portId": "dataset" }, "to": { "nodeId": "urban-operator-projection", "portId": "building" } },
+    { "id": "urban-edge-projection", "from": { "nodeId": "urban-data-projection", "portId": "dataset" }, "to": { "nodeId": "urban-operator-projection", "portId": "projection" } },
+    { "id": "urban-edge-map-module", "from": { "nodeId": "urban-operator-energy-map", "portId": "operator" }, "to": { "nodeId": "urban-energy-module", "portId": "function-1" } },
+    { "id": "urban-edge-consumption-module", "from": { "nodeId": "urban-operator-consumption", "portId": "operator" }, "to": { "nodeId": "urban-energy-module", "portId": "function-2" } },
+    { "id": "urban-edge-projection-module", "from": { "nodeId": "urban-operator-projection", "portId": "operator" }, "to": { "nodeId": "urban-energy-module", "portId": "function-3" } }
+  ],
+  "view": { "panX": 90, "panY": 50, "zoom": 0.74 }
+}

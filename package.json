@@ -1,0 +1,35 @@
+{
+  "name": "minevis",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prepare:powergrid": "node scripts/prepare-powergrid.mjs",
+    "powergrid:engine": "node scripts/powergrid-engine.mjs",
+    "test:powergrid:matpower": "node scripts/test-powergrid-matpower.mjs",
+    "prepare:urban:mobility-climate": "python scripts/prepare-urban-mobility-climate.py",
+    "prepare:urban": "python scripts/prepare-urban-data.py",
+    "check:english": "node scripts/check-no-chinese.mjs",
+    "prebuild": "npm run check:architecture",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:operators": "node scripts/smoke-operators.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "test:unit": "vitest run --pool=threads --poolOptions.threads.singleThread=true",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "dockview": "^7.0.2",
+    "echarts": "^5.5.0",
+    "lucide": "^1.24.0",
+    "papaparse": "^5.4.1",
+    "three": "^0.161.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "jsdom": "^25.0.1",
+    "vite": "^5.4.0",
+    "vitest": "^2.1.9"
+  }
+}

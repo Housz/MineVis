@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "urban-microclimate-data",
+      "typeId": "UrbanMicroclimateSimulationDataNode",
+      "kind": "data",
+      "label": "Urban Microclimate Simulation",
+      "position": { "x": 160, "y": 260 },
+      "params": { "datasetType": "UrbanMicroclimateSimulation", "contractId": "UrbanMicroclimateSimulationContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Urban Microclimate Simulation", "direction": "out", "type": "UrbanMicroclimateSimulationDataset" }]
+    },
+    {
+      "id": "urban-microclimate-operator",
+      "typeId": "UrbanMicroclimateSimulationExplorationOperator",
+      "kind": "operator",
+      "label": "Urban Microclimate Simulation Exploration",
+      "position": { "x": 720, "y": 260 },
+      "params": { "support": "surface", "activeVariable": "surfaceTemperatureC", "timestep": 12, "comparisonMode": "single", "comparisonTimestep": 18, "colormap": "heat", "sliceAxis": "y", "sliceValue": 20, "sliceThickness": 12, "windScale": 2, "opacity": 0.88, "uiCollapsed": true },
+      "ports": [
+        { "id": "simulation", "name": "Urban Microclimate Simulation", "direction": "in", "type": "UrbanMicroclimateSimulationDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-microclimate-module",
+      "typeId": "ModuleNode",
+      "kind": "module",
+      "label": "Urban Microclimate Simulation Analysis",
+      "position": { "x": 1320, "y": 260 },
+      "params": {
+        "workspaceName": "Urban Microclimate Simulation Analysis",
+        "functions": [
+          { "id": "function-1", "label": "Urban Microclimate Simulation Exploration", "operatorNodeId": "urban-microclimate-operator", "customLabel": false, "placeholder": false },
+          { "id": "function-2", "label": "(Add Function)", "placeholder": true }
+        ],
+        "context": { "time": true, "selection": true }
+      },
+      "ports": [
+        { "id": "function-1", "name": "Urban Microclimate Simulation Exploration", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-2", "name": "(Add Function)", "direction": "in", "type": "OperatorRef" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "micro-data-operator", "from": { "nodeId": "urban-microclimate-data", "portId": "dataset" }, "to": { "nodeId": "urban-microclimate-operator", "portId": "simulation" } },
+    { "id": "micro-operator-module", "from": { "nodeId": "urban-microclimate-operator", "portId": "operator" }, "to": { "nodeId": "urban-microclimate-module", "portId": "function-1" } }
+  ],
+  "view": { "panX": 100, "panY": 100, "zoom": 0.78 }
+}

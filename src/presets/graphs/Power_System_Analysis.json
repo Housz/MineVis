@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "power-network-data",
+      "typeId": "PowerNetworkDataNode",
+      "kind": "data",
+      "label": "Power Network",
+      "position": {
+        "x": 100,
+        "y": 220
+      },
+      "params": {
+        "datasetType": "PowerNetwork",
+        "contractId": "PowerNetworkContract",
+        "uiCollapsed": true
+      },
+      "ports": [
+        {
+          "id": "dataset",
+          "name": "Power Network",
+          "direction": "out",
+          "type": "PowerNetworkDataset"
+        }
+      ]
+    },
+    {
+      "id": "power-operating-state-data",
+      "typeId": "PowerOperatingStateDataNode",
+      "kind": "data",
+      "label": "Power Operating State",
+      "position": {
+        "x": 100,
+        "y": 500
+      },
+      "params": {
+        "datasetType": "PowerOperatingState",
+        "contractId": "PowerOperatingStateContract",
+        "uiCollapsed": true
+      },
+      "ports": [
+        {
+          "id": "dataset",
+          "name": "Power Operating State",
+          "direction": "out",
+          "type": "PowerOperatingStateDataset"
+        }
+      ]
+    },
+    {
+      "id": "power-network-overview",
+      "typeId": "PowerNetworkOverviewOperator",
+      "kind": "operator",
+      "label": "Power Network Overview",
+      "position": {
+        "x": 610,
+        "y": 80
+      },
+      "params": {
+        "colorBy": "busType",
+        "showLabels": true,
+        "activeBranchesOnly": true,
+        "componentRank": 0,
+        "uiCollapsed": true
+      },
+      "ports": [
+        {
+          "id": "network",
+          "name": "Power Network",
+          "direction": "in",
+          "type": "PowerNetworkDataset"
+        },
+        {
+          "id": "operatingState",
+          "name": "Power Operating State",
+          "direction": "in",
+          "type": "PowerOperatingStateDataset",
+          "optional": true
+        },
+        {
+          "id": "operator",
+          "name": "Function",
+          "direction": "out",
+          "type": "OperatorRef"
+        }
+      ]
+    },
+    {
+      "id": "power-flow-scenario",
+      "typeId": "PowerFlowScenarioAnalysisOperator",
+      "kind": "operator",
+      "label": "Power Flow Scenario Analysis",
+      "position": {
+        "x": 610,
+        "y": 380
+      },
+      "params": {
+        "loadScale": 1,
+        "outageBranchId": null,
+        "uiCollapsed": true
+      },
+      "ports": [
+        {
+          "id": "network",
+          "name": "Power Network",
+          "direction": "in",
+          "type": "PowerNetworkDataset"
+        },
+        {
+          "id": "operatingState",
+          "name": "Power Operating State",
+          "direction": "in",
+          "type": "PowerOperatingStateDataset"
+        },
+        {
+          "id": "powerFlowState",
+          "name": "Power Flow State",
+          "direction": "out",
+          "type": "PowerFlowStateDataset"
+        },
+        {
+          "id": "operator",
+          "name": "Function",
+          "direction": "out",
+          "type": "OperatorRef"
+        }
+      ]
+    },
+    {
+      "id": "power-flow-distribution",
+      "typeId": "PowerFlowDistributionAnalysisOperator",
+      "kind": "operator",
+      "label": "Power Flow Distribution Analysis",
+      "position": {
+        "x": 1110,
+        "y": 300
+      },
+      "params": {
+        "metric": "loadingRatio",
+        "comparisonMode": "active",
+        "showLabels": true,
+        "uiCollapsed": true
+      },
+      "ports": [
+        {
+          "id": "network",
+          "name": "Power Network",
+          "direction": "in",
+          "type": "PowerNetworkDataset"
+        },
+        {
+          "id": "flowState",
+          "name": "Power Flow State",
+          "direction": "in",
+          "type": "PowerFlowStateDataset"
+        },
+        {
+          "id": "operator",
+          "name": "Function",
+          "direction": "out",
+          "type": "OperatorRef"
+        }
+      ]
+    },
+    {
+      "id": "power-system-module",
+      "typeId": "ModuleNode",
+      "kind": "module",
+      "label": "Power System Analysis",
+      "position": {
+        "x": 1610,
+        "y": 300
+      },
+      "params": {
+        "workspaceName": "Power System Analysis",
+        "functions": [
+          {
+            "id": "function-1",
+            "label": "Power Network Overview",
+            "operatorNodeId": "power-network-overview",
+            "customLabel": false,
+            "placeholder": false
+          },
+          {
+            "id": "function-2",
+            "label": "Power Flow Scenario Analysis",
+            "operatorNodeId": "power-flow-scenario",
+            "customLabel": false,
+            "placeholder": false
+          },
+          {
+            "id": "function-3",
+            "label": "Power Flow Distribution Analysis",
+            "operatorNodeId": "power-flow-distribution",
+            "customLabel": false,
+            "placeholder": false
+          },
+          {
+            "id": "function-4",
+            "label": "(Add Function)",
+            "placeholder": true
+          }
+        ],
+        "context": {
+          "time": false,
+          "selection": true
+        }
+      },
+      "ports": [
+        {
+          "id": "function-1",
+          "name": "Power Network Overview",
+          "direction": "in",
+          "type": "OperatorRef"
+        },
+        {
+          "id": "function-2",
+          "name": "Power Flow Scenario Analysis",
+          "direction": "in",
+          "type": "OperatorRef"
+        },
+        {
+          "id": "function-3",
+          "name": "Power Flow Distribution Analysis",
+          "direction": "in",
+          "type": "OperatorRef"
+        },
+        {
+          "id": "function-4",
+          "name": "(Add Function)",
+          "direction": "in",
+          "type": "OperatorRef"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "power-network-overview-network",
+      "from": {
+        "nodeId": "power-network-data",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "power-network-overview",
+        "portId": "network"
+      }
+    },
+    {
+      "id": "power-operating-overview",
+      "from": {
+        "nodeId": "power-operating-state-data",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "power-network-overview",
+        "portId": "operatingState"
+      }
+    },
+    {
+      "id": "power-network-scenario",
+      "from": {
+        "nodeId": "power-network-data",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "power-flow-scenario",
+        "portId": "network"
+      }
+    },
+    {
+      "id": "power-operating-scenario",
+      "from": {
+        "nodeId": "power-operating-state-data",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "power-flow-scenario",
+        "portId": "operatingState"
+      }
+    },
+    {
+      "id": "power-network-distribution",
+      "from": {
+        "nodeId": "power-network-data",
+        "portId": "dataset"
+      },
+      "to": {
+        "nodeId": "power-flow-distribution",
+        "portId": "network"
+      }
+    },
+    {
+      "id": "power-state-distribution",
+      "from": {
+        "nodeId": "power-flow-scenario",
+        "portId": "powerFlowState"
+      },
+      "to": {
+        "nodeId": "power-flow-distribution",
+        "portId": "flowState"
+      }
+    },
+    {
+      "id": "power-overview-module",
+      "from": {
+        "nodeId": "power-network-overview",
+        "portId": "operator"
+      },
+      "to": {
+        "nodeId": "power-system-module",
+        "portId": "function-1"
+      }
+    },
+    {
+      "id": "power-scenario-module",
+      "from": {
+        "nodeId": "power-flow-scenario",
+        "portId": "operator"
+      },
+      "to": {
+        "nodeId": "power-system-module",
+        "portId": "function-2"
+      }
+    },
+    {
+      "id": "power-distribution-module",
+      "from": {
+        "nodeId": "power-flow-distribution",
+        "portId": "operator"
+      },
+      "to": {
+        "nodeId": "power-system-module",
+        "portId": "function-3"
+      }
+    }
+  ],
+  "view": {
+    "panX": 70,
+    "panY": 55,
+    "zoom": 0.72
+  }
+}

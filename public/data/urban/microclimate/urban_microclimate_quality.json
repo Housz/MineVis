@@ -1,0 +1,10 @@
+{
+  "source": "Helsinki microclimate simulation demo",
+  "simulationDate": "2021-07-15",
+  "surfaceTopologyStable": true,
+  "airTopologyStable": true,
+  "relativeHumidityConversion": "Source fraction converted to percent.",
+  "utciMissingPolicy": "Non-applicable surface cells remain NaN.",
+  "evapotranspirationUnitWarning": "The source-declared mm/s unit is retained and should be interpreted with provenance.",
+  "volumePolicy": "Tetrahedral topology is preserved; initial visualization uses points, slices, and wind glyphs."
+}

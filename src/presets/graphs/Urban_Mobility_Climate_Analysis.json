@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": "urban-mobility-network-data",
+      "typeId": "UrbanMobilityNetworkDataNode",
+      "kind": "data",
+      "label": "Urban Mobility Network",
+      "position": { "x": 100, "y": 200 },
+      "params": { "datasetType": "UrbanMobilityNetwork", "contractId": "UrbanMobilityNetworkContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Urban Mobility Network", "direction": "out", "type": "UrbanMobilityNetworkDataset" }]
+    },
+    {
+      "id": "urban-climate-projection-data",
+      "typeId": "UrbanClimateProjectionDataNode",
+      "kind": "data",
+      "label": "Urban Climate Projection",
+      "position": { "x": 100, "y": 520 },
+      "params": { "datasetType": "UrbanClimateProjection", "contractId": "UrbanClimateProjectionContract", "uiCollapsed": true },
+      "ports": [{ "id": "dataset", "name": "Urban Climate Projection", "direction": "out", "type": "UrbanClimateProjectionDataset" }]
+    },
+    {
+      "id": "urban-mobility-overview",
+      "typeId": "UrbanMobilityNetworkOverviewOperator",
+      "kind": "operator",
+      "label": "Urban Mobility Network Overview",
+      "position": { "x": 620, "y": 80 },
+      "params": { "mobilityMode": "walking", "colorBy": "roadType", "componentRank": 0, "opacity": 0.9, "uiCollapsed": true },
+      "ports": [
+        { "id": "network", "name": "Urban Mobility Network", "direction": "in", "type": "UrbanMobilityNetworkDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-winter-condition",
+      "typeId": "WinterMobilityConditionAnalysisOperator",
+      "kind": "operator",
+      "label": "Winter Mobility Condition Analysis",
+      "position": { "x": 620, "y": 340 },
+      "params": { "modelCase": "H107", "conditionMetric": "difficultPedestrianConditionsHours", "aggregation": "mean", "opacity": 0.95, "uiCollapsed": true },
+      "ports": [
+        { "id": "network", "name": "Urban Mobility Network", "direction": "in", "type": "UrbanMobilityNetworkDataset" },
+        { "id": "projection", "name": "Urban Climate Projection", "direction": "in", "type": "UrbanClimateProjectionDataset" },
+        { "id": "conditionState", "name": "Network Condition State", "direction": "out", "type": "NetworkConditionStateDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-route-analysis",
+      "typeId": "UrbanRouteAndReachabilityAnalysisOperator",
+      "kind": "operator",
+      "label": "Urban Route and Reachability Analysis",
+      "position": { "x": 1120, "y": 180 },
+      "params": { "mobilityMode": "walking", "reachabilityBudget": 1500, "conditionWeight": 2, "pickMode": "start", "opacity": 0.88, "uiCollapsed": true },
+      "ports": [
+        { "id": "network", "name": "Urban Mobility Network", "direction": "in", "type": "UrbanMobilityNetworkDataset" },
+        { "id": "conditionState", "name": "Network Condition State", "direction": "in", "type": "NetworkConditionStateDataset", "optional": true },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-climate-analysis",
+      "typeId": "UrbanClimateProjectionAnalysisOperator",
+      "kind": "operator",
+      "label": "Urban Climate Projection Analysis",
+      "position": { "x": 620, "y": 650 },
+      "params": { "modelCaseA": "H107", "modelCaseB": "H327", "activeVariable": "summerAirTemperatureC", "comparisonMode": "single", "colormap": "heat", "opacity": 0.76, "uiCollapsed": true },
+      "ports": [
+        { "id": "projection", "name": "Urban Climate Projection", "direction": "in", "type": "UrbanClimateProjectionDataset" },
+        { "id": "operator", "name": "Function", "direction": "out", "type": "OperatorRef" }
+      ]
+    },
+    {
+      "id": "urban-mobility-climate-module",
+      "typeId": "ModuleNode",
+      "kind": "module",
+      "label": "Urban Mobility and Climate Analysis",
+      "position": { "x": 1660, "y": 360 },
+      "params": {
+        "workspaceName": "Urban Mobility and Climate Analysis",
+        "functions": [
+          { "id": "function-1", "label": "Urban Mobility Network Overview", "operatorNodeId": "urban-mobility-overview", "customLabel": false, "placeholder": false },
+          { "id": "function-2", "label": "Winter Mobility Condition Analysis", "operatorNodeId": "urban-winter-condition", "customLabel": false, "placeholder": false },
+          { "id": "function-3", "label": "Urban Route and Reachability Analysis", "operatorNodeId": "urban-route-analysis", "customLabel": false, "placeholder": false },
+          { "id": "function-4", "label": "Urban Climate Projection Analysis", "operatorNodeId": "urban-climate-analysis", "customLabel": false, "placeholder": false },
+          { "id": "function-5", "label": "(Add Function)", "placeholder": true }
+        ],
+        "context": { "time": true, "selection": true }
+      },
+      "ports": [
+        { "id": "function-1", "name": "Urban Mobility Network Overview", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-2", "name": "Winter Mobility Condition Analysis", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-3", "name": "Urban Route and Reachability Analysis", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-4", "name": "Urban Climate Projection Analysis", "direction": "in", "type": "OperatorRef" },
+        { "id": "function-5", "name": "(Add Function)", "direction": "in", "type": "OperatorRef" }
+      ]
+    }
+  ],
+  "edges": [
+    { "id": "umc-network-overview", "from": { "nodeId": "urban-mobility-network-data", "portId": "dataset" }, "to": { "nodeId": "urban-mobility-overview", "portId": "network" } },
+    { "id": "umc-network-winter", "from": { "nodeId": "urban-mobility-network-data", "portId": "dataset" }, "to": { "nodeId": "urban-winter-condition", "portId": "network" } },
+    { "id": "umc-climate-winter", "from": { "nodeId": "urban-climate-projection-data", "portId": "dataset" }, "to": { "nodeId": "urban-winter-condition", "portId": "projection" } },
+    { "id": "umc-network-route", "from": { "nodeId": "urban-mobility-network-data", "portId": "dataset" }, "to": { "nodeId": "urban-route-analysis", "portId": "network" } },
+    { "id": "umc-condition-route", "from": { "nodeId": "urban-winter-condition", "portId": "conditionState" }, "to": { "nodeId": "urban-route-analysis", "portId": "conditionState" } },
+    { "id": "umc-climate-analysis", "from": { "nodeId": "urban-climate-projection-data", "portId": "dataset" }, "to": { "nodeId": "urban-climate-analysis", "portId": "projection" } },
+    { "id": "umc-overview-module", "from": { "nodeId": "urban-mobility-overview", "portId": "operator" }, "to": { "nodeId": "urban-mobility-climate-module", "portId": "function-1" } },
+    { "id": "umc-winter-module", "from": { "nodeId": "urban-winter-condition", "portId": "operator" }, "to": { "nodeId": "urban-mobility-climate-module", "portId": "function-2" } },
+    { "id": "umc-route-module", "from": { "nodeId": "urban-route-analysis", "portId": "operator" }, "to": { "nodeId": "urban-mobility-climate-module", "portId": "function-3" } },
+    { "id": "umc-climate-module", "from": { "nodeId": "urban-climate-analysis", "portId": "operator" }, "to": { "nodeId": "urban-mobility-climate-module", "portId": "function-4" } }
+  ],
+  "view": { "panX": 60, "panY": 55, "zoom": 0.66 }
+}

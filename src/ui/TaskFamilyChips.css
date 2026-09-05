@@ -1,0 +1,34 @@
+.task-family-chip {
+  --task-family-color: #8290a3;
+  display: inline-flex;
+  align-items: center;
+  min-height: 17px;
+  padding: 1px 5px;
+  border: 1px solid color-mix(in srgb, var(--task-family-color) 42%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--task-family-color) 72%, white);
+  background: color-mix(in srgb, var(--task-family-color) 13%, transparent);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.task-family-chip-compact {
+  min-height: 15px;
+  padding: 0 4px;
+  font-size: 8.5px;
+}
+
+.task-family-chip[data-family='ENV'] { --task-family-color: #55bd82; }
+.task-family-chip[data-family='VENT'] { --task-family-color: #52b9dc; }
+.task-family-chip[data-family='HAZ'] { --task-family-color: #ef726e; }
+.task-family-chip[data-family='GEO'] { --task-family-color: #62c2b6; }
+.task-family-chip[data-family='INFRA'] { --task-family-color: #d99b28; }
+.task-family-chip[data-family='PROD'] { --task-family-color: #b290e6; }
+.task-family-chip[data-family='MOB'] { --task-family-color: #d9bd58; }
+.task-family-chip[data-family='ROBOT'] { --task-family-color: #789fe8; }
+
+.task-family-chip-more {
+  --task-family-color: #8996a8;
+}

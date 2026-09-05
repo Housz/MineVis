@@ -1,0 +1,10 @@
+{
+  "source": "City of Helsinki road map",
+  "crs": "EPSG:3879",
+  "sourceFeatureCount": 110925,
+  "missingGeometryCount": 298,
+  "snapToleranceMetres": 0.1,
+  "gradeSeparation": "Interior crossings connect only within the same defined grade; shared endpoints remain explicit connections.",
+  "directionPolicy": "Unknown one-way values default to bidirectional and retain a warning.",
+  "climateAssociation": "Polyline samples at no more than 100 m, stored as normalized length weights."
+}

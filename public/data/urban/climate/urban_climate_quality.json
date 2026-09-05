@@ -1,0 +1,10 @@
+{
+  "source": "URCLIM Helsinki model results",
+  "netcdfFileCount": 28,
+  "shapefileCount": 28,
+  "shpNetcdfValueAgreement": true,
+  "temperatureConversion": "Kelvin to degrees Celsius",
+  "utciSemantics": "Heat-stress duration in hours, not UTCI temperature",
+  "winterSemantics": "Climatological difficult-condition hours, not real-time traffic",
+  "missingPolicy": "Missing support remains NaN"
+}
